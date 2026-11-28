@@ -89,7 +89,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
         d.copy(chips = d.chips.filterNot { it.uid == i.uid } + chip)
     }
 
-    fun setTheme(v: String) { theme = v; prefs.edit().putString("theme", v).apply() }
+    fun applyTheme(v: String) { theme = v; prefs.edit().putString("theme", v).apply() }
     fun setLock(v: Boolean) { lockEnabled = v; prefs.edit().putBoolean("lock", v).apply() }
     fun setManager(v: String) { managerUrl = v; prefs.edit().putString("manager", v).apply() }
 

@@ -64,7 +64,7 @@ fun SettingsScreen(vm: AppVm, share: (String) -> Unit) {
     Screen("Ajustes") {
         Panel {
             SectionTitle("Apariencia")
-            Choices(listOf("Sistema", "Oscuro", "Claro"), modes.indexOf(vm.theme).coerceAtLeast(0), { vm.setTheme(modes[it]) })
+            Choices(listOf("Sistema", "Oscuro", "Claro"), modes.indexOf(vm.theme).coerceAtLeast(0), { vm.applyTheme(modes[it]) })
         }
         Panel {
             SectionTitle("Nudge Manager")
