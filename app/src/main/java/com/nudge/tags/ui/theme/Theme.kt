@@ -20,7 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-/** Paleta "Dimension": canvas casi negro, vidrio esmerilado al 10 %, hairlines y un único acento violeta (solo en degradé). */
+/** Paleta "Dimension" en azules de marca: canvas azul noche, vidrio esmerilado, hairlines azules; el azul del logo es el relleno de acción. */
 @Immutable
 data class Pal(
     val canvas: Color, val surface: Color, val glass: Color,
@@ -29,20 +29,21 @@ data class Pal(
 )
 
 private val DarkPal = Pal(
-    canvas = Color(0xFF0A0A0A), surface = Color(0xFF161616), glass = Color(0x1AD4D4D4),
-    text = Color(0xFFEDEDED), muted = Color(0xFFC2C2C2), faint = Color(0xFF8E8E8E), line = Color(0x33E5E5E5),
-    cta = Color(0xFFFFFFFF), onCta = Color(0xFF161616), dark = true,
+    canvas = Color(0xFF050B1F), surface = Color(0xFF0C1738), glass = Color(0x1F4D7CFF),
+    text = Color(0xFFEAF0FF), muted = Color(0xFFB4C3EC), faint = Color(0xFF8093C4), line = Color(0x407FA0FF),
+    cta = Color(0xFF004AFD), onCta = Color(0xFFFFFFFF), dark = true,
 )
 private val LightPal = Pal(
-    canvas = Color(0xFFF6F6F6), surface = Color(0xFFFFFFFF), glass = Color(0x0D000000),
-    text = Color(0xFF161616), muted = Color(0xFF4F4F4F), faint = Color(0xFF6B6B6B), line = Color(0x26000000),
-    cta = Color(0xFF161616), onCta = Color(0xFFFFFFFF), dark = false,
+    canvas = Color(0xFFF2F6FF), surface = Color(0xFFFFFFFF), glass = Color(0x0F004AFD),
+    text = Color(0xFF0A1633), muted = Color(0xFF3D4F7A), faint = Color(0xFF5A6C99), line = Color(0x29004AFD),
+    cta = Color(0xFF004AFD), onCta = Color(0xFFFFFFFF), dark = false,
 )
 
-val Violet = Color(0x906B62F2) // #6b62f2 al 0.565 de alpha: solo para washes, nunca relleno sólido
-val Amber = Color(0xFFB85C1E)
-val Coral = Color(0xFFC2473F)
-val Cobalt = Color(0xFF2B3FB8)
+/** Azul de marca (#004AFD, el del logo) y sus vecinos: el degradé del hero y el brillo de escaneo. */
+val Glow = Color(0x903D8BFF)
+val Deep = Color(0xFF0A2A8A)
+val Brand = Color(0xFF004AFD)
+val Sky = Color(0xFF2C6BFF)
 
 val LocalPal = compositionLocalOf { DarkPal }
 val LocalReduce = staticCompositionLocalOf { false }

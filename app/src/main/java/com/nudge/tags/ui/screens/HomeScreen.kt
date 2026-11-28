@@ -31,10 +31,10 @@ fun HomeScreen(vm: AppVm, go: (Route, Int) -> Unit, openNfcSettings: () -> Unit)
     val p = LocalPal.current
     val db by vm.db.collectAsState()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        // Hero: único lugar con el degradé ámbar → cobalto.
+        // Hero: único lugar con degradé (azul profundo → azul de marca → celeste).
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
-                .background(Brush.linearGradient(listOf(Amber, Coral, Cobalt)))
+                .background(Brush.linearGradient(listOf(Deep, Brand, Sky)))
                 .statusBarsPadding().padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

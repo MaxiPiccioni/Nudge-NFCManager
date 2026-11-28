@@ -39,7 +39,7 @@ import com.nudge.tags.nfc.Outcome
 import com.nudge.tags.ui.theme.LocalPal
 import com.nudge.tags.ui.theme.LocalReduce
 import com.nudge.tags.ui.theme.T
-import com.nudge.tags.ui.theme.Violet
+import com.nudge.tags.ui.theme.Glow
 import com.nudge.tags.ui.theme.ms
 
 private fun title(op: Op?, vm: AppVm): String {
@@ -111,7 +111,7 @@ fun ScanSheet(vm: AppVm) {
     }
 }
 
-/** Anillos que laten + barra "Dusk Violet" que barre horizontalmente (único uso del acento). */
+/** Anillos que laten + barra de brillo azul que barre horizontalmente (único uso del acento). */
 @Composable
 private fun Pulse(busy: Boolean) {
     val p = LocalPal.current
@@ -132,7 +132,7 @@ private fun Pulse(busy: Boolean) {
         val d = (c + 0.25f).coerceIn(0f, 1f)
         Box(
             Modifier.fillMaxWidth().height(2.dp).background(
-                Brush.horizontalGradient(colorStops = arrayOf(0f to Color.Transparent, a to Color.Transparent, c to Violet, d to Color.Transparent, 1f to Color.Transparent)),
+                Brush.horizontalGradient(colorStops = arrayOf(0f to Color.Transparent, a to Color.Transparent, c to Glow, d to Color.Transparent, 1f to Color.Transparent)),
             ),
         )
     }
