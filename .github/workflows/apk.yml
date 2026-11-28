@@ -4,6 +4,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -15,7 +18,13 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew assembleRelease --no-daemon
+      - run: cp app/build/outputs/apk/release/app-release.apk nudge-tags.apk
       - uses: actions/upload-artifact@v4
         with:
           name: nudge-tags-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: nudge-tags.apk
+      # El APK queda en Releases para bajarlo directo desde el celular.
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}" nudge-tags.apk --title "Nudge Tags build ${{ github.run_number }}" --notes "APK firmado con clave debug (instalable, no para Play Store). Commit ${{ github.sha }}" --prerelease
