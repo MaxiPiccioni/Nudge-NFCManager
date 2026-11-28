@@ -150,7 +150,7 @@ object NfcOps {
         is Op.Write -> "Chip grabado y verificado"
         Op.Erase -> "Contenido borrado"
         is Op.Reset -> "Chip reseteado"
-        is Op.SetPassword -> "Contraseña puesta"
+        is Op.SetPassword -> "Contraseña puesta y comprobada"
         is Op.RemovePassword -> "Contraseña quitada"
         Op.Lock -> "Chip bloqueado para siempre"
         Op.Copy -> "Contenido copiado"
@@ -198,6 +198,7 @@ object NfcOps {
             is Op.SetPassword -> {
                 check(!t.prot) { "Este chip ya tiene contraseña. Quitala primero." }
                 t.setPassword(op.password, op.protectRead)
+                t.checkEnforced(op.protectRead) // prueba, sin clave, que el chip realmente rechaza escrituras ajenas
                 t.auth(op.password)
             }
             is Op.RemovePassword -> {
@@ -284,6 +285,26 @@ private class Ntag(val m: MifareUltralight, val name: String, val cap: Int, val 
     }
 
     fun locked() = (m.readPages(0)[15].toInt() and 0xFF) == 0x0F
+
+    /** Reactiva el chip: descarta cualquier autenticación previa, como si lo apoyara otra app. */
+    private fun reactivate() { m.close(); m.connect() }
+
+    /**
+     * Comprueba que la protección funciona: sin autenticar, el chip tiene que rechazar escribir (o leer, si se protegió la lectura).
+     * Si acepta, es un chip que ignora la contraseña (copias no originales) y no sirve para proteger.
+     */
+    fun checkEnforced(protectRead: Boolean) {
+        reactivate()
+        val notEnforced = "Este chip no hace respetar la contraseña: acepta escrituras sin ella. Suele pasar con copias no originales de NTAG. Usá chips NTAG213/215/216 originales."
+        if (protectRead) {
+            check(try { m.readPages(4); false } catch (e: IOException) { true }) { notEnforced }
+        } else {
+            check((m.readPages(cfg)[3].toInt() and 0xFF) == 0x04) { "El chip no guardó la protección. Reintentá acercándolo mejor." }
+            val same = m.readPages(4).copyOfRange(0, 4) // se reescribe lo mismo: inofensivo si el chip no la respeta
+            check(try { m.writePage(4, same); false } catch (e: IOException) { true }) { notEnforced }
+        }
+        reactivate() // tras un rechazo el chip queda inestable hasta reactivarlo
+    }
 
     fun auth(p: String) {
         try { m.transceive(byteArrayOf(0x1B) + NfcOps.key(p).first) } catch (e: IOException) { throw IllegalStateException("Contraseña incorrecta.") }
