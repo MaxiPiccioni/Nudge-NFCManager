@@ -53,6 +53,7 @@ private fun title(op: Op?, vm: AppVm): String {
     Op.Lock -> "Bloqueo permanente"
     Op.Erase -> "Borrar contenido"
     Op.Copy -> "Copiar chip"
+    is Op.Reset -> "Resetear chip"
     is Op.Paste -> if (batch) "Pegar en lote" else "Pegar en chip"
     null -> ""
     }

@@ -26,9 +26,10 @@ fun SecurityScreen(vm: AppVm, tab: Int, onTab: (Int) -> Unit, back: () -> Unit) 
     var readToo by rememberSaveable { mutableStateOf(false) }
     var word by rememberSaveable { mutableStateOf("") }
     var confirmErase by remember { mutableStateOf(false) }
+    var confirmReset by remember { mutableStateOf(false) }
 
     Screen("Seguridad", "Protegé, bloqueá o vaciá un chip.", back) {
-        Choices(listOf("Contraseña", "Bloqueo", "Borrar"), tab, onTab)
+        Choices(listOf("Contraseña", "Bloqueo", "Borrar", "Resetear"), tab, onTab)
         when (tab) {
             0 -> {
                 Panel {
@@ -56,12 +57,19 @@ fun SecurityScreen(vm: AppVm, tab: Int, onTab: (Int) -> Unit, back: () -> Unit) 
                 Field("Escribí BLOQUEAR para confirmar", word, { word = it })
                 Btn("Bloquear para siempre", { vm.arm(Op.Lock); word = "" }, Modifier.fillMaxWidth(), enabled = word.trim().uppercase() == "BLOQUEAR" && on)
             }
-            else -> Panel {
+            2 -> Panel {
                 SectionTitle("Borrar contenido")
                 Text("Deja el chip vacío y listo para grabar de nuevo. Si tiene contraseña se usa la guardada. No funciona en chips bloqueados.", style = T.small, color = p.muted)
                 Btn("Borrar contenido", { confirmErase = true }, Modifier.fillMaxWidth(), primary = false, enabled = on)
             }
+            else -> Panel {
+                SectionTitle("Resetear chip")
+                Text("Lo deja como de fábrica: quita la contraseña, borra el contenido y apaga los datos en vivo. El contador de toques conserva su cuenta y un bloqueo permanente no se puede deshacer.", style = T.small, color = p.muted)
+                Field("Contraseña actual (opcional)", current, { current = it }, secret = true)
+                Btn("Resetear chip", { confirmReset = true }, Modifier.fillMaxWidth(), primary = false, enabled = on)
+            }
         }
     }
+    if (confirmReset) Confirm("¿Resetear el chip?", "Se quita la contraseña, se borra el contenido y se apagan los datos en vivo. Después acercá el chip para confirmar.", "Sí, resetear", { vm.arm(Op.Reset(current.ifBlank { null })); current = "" }, { confirmReset = false })
     if (confirmErase) Confirm("¿Borrar el chip?", "Se elimina lo que tenga grabado. Después acercá el chip para confirmar.", "Sí, borrar", { vm.arm(Op.Erase) }, { confirmErase = false })
 }

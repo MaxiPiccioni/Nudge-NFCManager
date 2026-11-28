@@ -34,6 +34,7 @@ app/src/main/java/com/nudge/tags/
 
 - **Bloqueo de la app:** Ajustes → Bloquear la app. Usa el PIN/patrón/huella del celular al abrir y tras 30 s en segundo plano; oculta la app en recientes y bloquea capturas.
 - **Datos en vivo (NTAG21x):** al grabar un enlace se elige UID, contador o ambos. El chip escribe solo esos datos en `?t=` cada vez que se lee (espejo ASCII). El UID llega como 14 hex; el contador como 6 dígitos (`UIDxCONTADOR` si son ambos). El contador solo sube e incluye las lecturas de esta app.
+- **Resetear:** Seguridad → Resetear. Quita la contraseña (usa la guardada o la que ingreses), borra el contenido y apaga los datos en vivo. No deshace el contador de toques ni el bloqueo permanente.
 - **Clonar:** Grabar → Clonar. Copia el contenido de un chip y lo pega en uno o varios (modo lote). No copia contraseña, bloqueo ni datos en vivo.
 - **Plantillas:** carnet de socio, llavero de taller, cartel de departamento, garantía, mesa, autenticidad de producto, WhatsApp. Usan la URL base de Ajustes.
 

@@ -44,6 +44,8 @@ sealed interface Op {
     data class RemovePassword(val password: String?) : Op
     data object Lock : Op
     data object Erase : Op
+    /** Deja el chip como de fábrica (menos contador y bloqueo permanente, que no se pueden deshacer). */
+    data class Reset(val password: String?) : Op
     data object Copy : Op
     class Paste(val raw: ByteArray) : Op
 }
@@ -147,6 +149,7 @@ object NfcOps {
         Op.Read -> "Chip leído"
         is Op.Write -> "Chip grabado y verificado"
         Op.Erase -> "Contenido borrado"
+        is Op.Reset -> "Chip reseteado"
         is Op.SetPassword -> "Contraseña puesta"
         is Op.RemovePassword -> "Contraseña quitada"
         Op.Lock -> "Chip bloqueado para siempre"
@@ -183,6 +186,15 @@ object NfcOps {
                 t.verify(msg, 0, 0)
             }
             Op.Erase -> { unlock(); t.write(null); t.setMirror(Mirror.NONE, 0) }
+            is Op.Reset -> {
+                check(!t.locked()) { "Este chip está bloqueado para siempre: no se puede resetear." }
+                if (t.prot) {
+                    t.auth(op.password ?: saved ?: error("Este chip tiene contraseña. Ingresala para resetearlo."))
+                    t.clearPassword()
+                }
+                t.write(null)
+                t.factoryConfig()
+            }
             is Op.SetPassword -> {
                 check(!t.prot) { "Este chip ya tiene contraseña. Quitala primero." }
                 t.setPassword(op.password, op.protectRead)
@@ -235,7 +247,7 @@ object NfcOps {
                     check(toWrite.toByteArray().size <= ndef.maxSize) { "No entra: el chip tiene ${ndef.maxSize} bytes." }
                     ndef.writeNdefMessage(toWrite)
                 }
-                op == Op.Erase -> {
+                op == Op.Erase || op is Op.Reset -> {
                     check(ndef.isWritable) { "El chip está bloqueado (solo lectura)." }
                     ndef.writeNdefMessage(NdefMessage(NdefRecord(NdefRecord.TNF_EMPTY, null, null, null)))
                 }
@@ -320,6 +332,17 @@ private class Ntag(val m: MifareUltralight, val name: String, val cap: Int, val 
             p0[2] = (4 + off / 4).toByte()
         }
         if (mode.counter) acc[0] = (acc[0].toInt() or 0x10).toByte() // NFC_CNT_EN; nunca se apaga, el contador solo sube
+        if (!acc.contentEquals(c.copyOfRange(4, 8))) m.writePage(cfg + 1, acc)
+        if (!p0.contentEquals(c.copyOfRange(0, 4))) m.writePage(cfg, p0)
+    }
+
+    /** Vuelve la configuración a valores de fábrica: sin espejo, sin contador activo y clave FFFFFFFF. */
+    fun factoryConfig() {
+        val c = m.readPages(cfg)
+        val p0 = c.copyOfRange(0, 4).also { it[0] = (it[0].toInt() and 0x0F).toByte(); it[2] = 0 }
+        val acc = c.copyOfRange(4, 8).also { it[0] = (it[0].toInt() and 0xEF).toByte() }
+        m.writePage(cfg + 2, byteArrayOf(-1, -1, -1, -1))
+        m.writePage(cfg + 3, c.copyOfRange(12, 16).also { it[0] = 0; it[1] = 0 })
         if (!acc.contentEquals(c.copyOfRange(4, 8))) m.writePage(cfg + 1, acc)
         if (!p0.contentEquals(c.copyOfRange(0, 4))) m.writePage(cfg, p0)
     }

@@ -81,7 +81,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
             content = i.content, locked = i.locked, protectedByPwd = i.protectedByPwd,
             pwdEnc = when (op) {
                 is Op.SetPassword -> Vault.enc(op.password)
-                is Op.RemovePassword -> null
+                is Op.RemovePassword, is Op.Reset -> null
                 else -> old?.pwdEnc?.takeIf { i.protectedByPwd }
             },
             updatedAt = System.currentTimeMillis(),
